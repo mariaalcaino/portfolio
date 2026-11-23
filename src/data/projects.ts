@@ -252,11 +252,13 @@ const allProjects: Project[] = [
         "Your Life in Dots is a minimal web app for tracking daily goals and seeing your entire year at a glance. Each dot represents one day. Over time, those small daily choices become a quiet visual record of consistency, rhythm and change.",
         "I built this project for myself after realizing that most habit trackers felt too demanding, punitive or optimized for productivity. I wanted something softer: a simple way to stay aware of my habits without turning self-improvement into pressure.",
         "The product is designed around a clear interaction: set your goals, mark what you completed and watch your year slowly take shape.",
+        "I'm also prototyping integrations so the year can fill itself in. From a Connections screen you link the tools you already use: GitHub for commits and pull requests, Strava for workouts and Claude Code for every session you open. Each one marks its own dot of the day, with a stronger color the more you do. Garmin and Apple Health come next.",
       ],
       es: [
         "Your Life in Dots es una app web minimalista para llevar el registro de metas diarias y ver tu año completo de un vistazo. Cada punto representa un día. Con el tiempo, esas pequeñas decisiones diarias se convierten en un registro visual silencioso de consistencia, ritmo y cambio.",
         "Construí este proyecto para mí misma después de notar que la mayoría de los rastreadores de hábitos se sentían demasiado exigentes, punitivos u optimizados para la productividad. Quería algo más suave: una forma simple de mantenerme consciente de mis hábitos sin convertir la mejora personal en presión.",
         "El producto está diseñado en torno a una interacción clara: define tus metas, marca lo que completaste y observa cómo tu año va tomando forma poco a poco.",
+        "También estoy prototipando integraciones para que el año se vaya llenando solo. Desde una pantalla de Conexiones vinculas las herramientas que ya usas: GitHub para commits y pull requests, Strava para entrenamientos y Claude Code para cada sesión que abres. Cada una marca su propio punto del día, con un color más fuerte mientras más haces. Garmin y Apple Salud vienen después.",
       ],
     },
     facts: [
@@ -274,7 +276,7 @@ const allProjects: Project[] = [
       label: { en: "www.yourlifeindots.com ↗", es: "www.yourlifeindots.com ↗" },
       href: "https://www.yourlifeindots.com",
     }],
-    images: ["/works/lifeindots-3.png", "/works/lifeindots-4.mp4", "/works/lifeindots-5.png"],
+    images: ["/works/lifeindots-3.png", "/works/lifeindots-4.mp4", "/works/lifeindots-5.png", "/works/lifeindots-6.png", "/works/lifeindots-7.mp4"],
     galleryLayout: "strip",
   },
   {
