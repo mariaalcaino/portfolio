@@ -22,8 +22,8 @@ export const SITE = {
   /** The same names without accents: what people type. */
   alternateNames: ["Maria Alcaino", "Maria Ignacia Alcaino"],
   jobTitle: "Product Designer & Design Engineer",
-  /** A 1200×630 share card inside public/works (that folder is sent with X-Robots-Tag: noindex, so it stays out of Google Images). "" = none yet. */
-  shareImage: "",
+  /** A 1.91:1 share card (1200×630 or larger, under 300 KB so WhatsApp shows it) inside public/works (that folder is sent with X-Robots-Tag: noindex, so it stays out of Google Images). "" = none. A changed card gets a NEW file name: /works is cached a day and LinkedIn keeps its own copy. */
+  shareImage: "/works/share-1.jpg",
   /** Her real profile URLs. Empty until she gives them: an empty one is simply not listed in Person.sameAs. (The footer links still go to the generic linkedin.com / github.com home pages until the real addresses are known.) */
   profiles: { linkedin: "", github: "" } as Record<"linkedin" | "github", string>,
 };
