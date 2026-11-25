@@ -239,6 +239,8 @@ const allProjects: Project[] = [
       label: { en: "Visit the passport ↗", es: "Visitar el pasaporte ↗" },
       href: "https://cocacola.zoonloyalty.io/",
     }],
+    // The Home cover is the middle of the restaurants list in the first mockup (a frame at 10.2 s, no section title, with the pink GRDS card), not the page's opening banner (its poster).
+    preview: { type: "image", src: "/works/cocacola-cover.jpg" },
     images: ["/works/cocacola-1.mp4", "/works/cocacola-2.mp4"],
   },
   {
