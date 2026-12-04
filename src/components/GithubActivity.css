@@ -1,0 +1,108 @@
+/*
+ * The GitHub activity on the About page (see GithubActivity.tsx). The squares copy GitHub's contribution graph as it is on a profile
+ * page: 11px squares with 2px corners, 4px apart, in GitHub's greens; 12px month and weekday names.
+ */
+.gh-activity {
+  margin-top: 40px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.gh-activity .about-group-title {
+  margin-bottom: 12px;
+  text-wrap: balance; /* in Spanish on a very narrow phone the heading takes two even lines, not a lone "meses" */
+}
+
+/* on a very narrow screen the graph scrolls sideways before it would push the page wider */
+.gh-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gh-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.gh-grid {
+  display: grid;
+  grid-template-columns: 28px repeat(var(--cols), 11px);
+  grid-template-rows: 14px repeat(7, 11px);
+  gap: 4px;
+  width: max-content;
+}
+
+.gh-month,
+.gh-weekday {
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.gh-month {
+  grid-row: 1;
+}
+
+.gh-weekday {
+  grid-column: 1;
+  align-self: center;
+  line-height: 11px;
+}
+
+.gh-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: #eff2f5;
+}
+
+.gh-dot[data-level="1"] {
+  background: #aceebb;
+}
+
+.gh-dot[data-level="2"] {
+  background: #4ac26b;
+}
+
+.gh-dot[data-level="3"] {
+  background: #2da44e;
+}
+
+.gh-dot[data-level="4"] {
+  background: #116329;
+}
+
+.gh-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.gh-footer a {
+  color: var(--fg);
+}
+
+.gh-footer a:hover {
+  text-decoration: underline;
+}
+
+.gh-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.gh-legend .gh-dot:first-of-type {
+  margin-left: 4px;
+}
+
+.gh-legend .gh-dot:last-of-type {
+  margin-right: 4px;
+}

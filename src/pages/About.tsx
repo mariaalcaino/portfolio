@@ -1,3 +1,4 @@
+import GithubActivity from "../components/GithubActivity";
 import Shell from "../components/Shell";
 import { useLang } from "../i18n/LanguageContext";
 import { useStrings } from "../i18n/strings";
@@ -72,6 +73,8 @@ export default function About() {
           </ul>
         </section>
       </div>
+
+      <GithubActivity />
 
       <p className="about-studio-line">
         {t.about.studioLine} <a href="mailto:hello@mariaalcaino.com">{t.about.bookVisit}</a>
