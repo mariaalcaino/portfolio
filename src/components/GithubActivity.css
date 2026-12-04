@@ -8,15 +8,26 @@
   max-width: 100%;
 }
 
-.gh-activity .about-group-title {
+/* the direct link to the profile, above the graph (where a heading would be) */
+.gh-link {
+  display: inline-block;
   margin-bottom: 12px;
-  text-wrap: balance; /* in Spanish on a very narrow phone the heading takes two even lines, not a lone "meses" */
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--fg);
 }
 
-/* on a very narrow screen the graph scrolls sideways before it would push the page wider */
+.gh-link:hover {
+  text-decoration: underline;
+}
+
+/* on a very narrow screen the graph scrolls sideways before it would push the page wider.
+   The padding on the right (taken back by the negative margin) is room for the last month name, which can be wider than its column. */
 .gh-scroll {
   overflow-x: auto;
   scrollbar-width: none;
+  padding-right: 20px;
+  margin-right: -20px;
 }
 
 .gh-scroll::-webkit-scrollbar {
@@ -54,6 +65,7 @@
   height: 11px;
   border-radius: 2px;
   background: #eff2f5;
+  forced-color-adjust: none; /* in Windows high-contrast mode the squares keep their shades instead of all turning one colour */
 }
 
 .gh-dot[data-level="1"] {
@@ -72,31 +84,23 @@
   background: #116329;
 }
 
-.gh-footer {
+/* ".gh-activity" in front: the About page's ".about-content p { margin: 0 }" would otherwise win over this margin */
+.gh-activity .gh-legend {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px 20px;
-  margin-top: 10px;
-  font-size: 12px;
-  line-height: 14px;
-}
-
-.gh-footer a {
-  color: var(--fg);
-}
-
-.gh-footer a:hover {
-  text-decoration: underline;
-}
-
-.gh-legend {
-  display: flex;
+  justify-content: flex-end; /* under the right edge of the graph, as on GitHub */
   align-items: center;
   gap: 4px;
-  margin: 0;
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 14px;
   color: var(--muted);
+}
+
+/* the legend's squares are a little smaller than the graph's, as on GitHub (10px, 3px corners) */
+.gh-legend .gh-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
 }
 
 .gh-legend .gh-dot:first-of-type {

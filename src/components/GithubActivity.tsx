@@ -1,21 +1,61 @@
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import activity from "../data/githubActivity.json";
 import { useLang, type Lang } from "../i18n/LanguageContext";
 import "./GithubActivity.css";
 
 /*
- * The last few months of GitHub activity (three, as the snapshot is made now), drawn like GitHub's own contribution graph (same squares, colours and spacing): one
- * square per day, a column per week, Sunday on top, month names above and Mon/Wed/Fri on the left. The numbers come from
- * src/data/githubActivity.json, a snapshot that `node scripts/github-activity.mjs` refreshes before a deploy: the page never talks
- * to GitHub. The snapshot holds counts only (no repository names).
+ * The last few months of GitHub activity (three), drawn like GitHub's own contribution graph (same squares, colours and spacing): one
+ * square per day, a column per week, Sunday on top, month names above and Mon/Wed/Fri on the left. The direct link to the GitHub profile
+ * sits above the graph and the Less/More legend under it; the count and the period are only the graph's description for screen readers.
+ *
+ * The page opens with a snapshot that ships with the site (src/data/githubActivity.json, refreshed by `node scripts/github-activity.mjs`
+ * before a deploy), so the graph is there at once, and then asks the Vercel function /api/github-activity for the live numbers (cached
+ * 15 minutes at the edge) and swaps them in when they arrive. If the function answers anything unexpected, or does not answer (no
+ * token set yet, GitHub down, offline), the snapshot stays. Both hold counts only (no repository names).
  */
 
 type Day = { d: string; c: number; l: number };
-const days = activity.days as Day[];
-const total = activity.totals.contributions;
-// how many months the snapshot spans (3 for a 92-day one): the heading is built from the data, not typed
-const months = Math.max(1, Math.round((Date.parse(activity.to) - Date.parse(activity.from)) / 86_400_000 / 30.44));
-const profile = `github.com/${activity.login}`;
+type Snapshot = { login: string; from: string; to: string; totals: { contributions: number; activeDays: number }; days: Day[] };
+
+const bundled: Snapshot = activity;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const ONE_DAY = 86_400_000;
+
+/** The live answer is used only if it is exactly what the page expects: same account, consecutive days, sane counts and levels, a total that adds up. */
+function usable(json: unknown): json is Snapshot {
+  const s = json as Partial<Snapshot> | null;
+  if (!s || typeof s !== "object" || s.login !== bundled.login || !Array.isArray(s.days)) return false;
+  const list = s.days as Partial<Day>[];
+  if (list.length < 28 || list.length > 400) return false;
+  let sum = 0;
+  for (let i = 0; i < list.length; i++) {
+    const { d, c, l } = list[i] ?? {};
+    if (typeof d !== "string" || !DAY.test(d) || !Number.isInteger(c) || (c as number) < 0 || !Number.isInteger(l) || (l as number) < 0 || (l as number) > 4) return false;
+    if (i > 0 && Date.parse(d) - Date.parse(list[i - 1].d as string) !== ONE_DAY) return false;
+    sum += c as number;
+  }
+  return s.from === list[0].d && s.to === list[list.length - 1].d && s.totals?.contributions === sum;
+}
+
+let lastLive: Snapshot | undefined; // the last valid live answer: a second visit to About in the same session starts from it, not from the older snapshot
+
+function useActivity(): Snapshot {
+  const [data, setData] = useState<Snapshot>(lastLive ?? bundled);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/github-activity", { signal: controller.signal, headers: { Accept: "application/json" } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((json: unknown) => {
+        if (usable(json)) {
+          lastLive = json;
+          setData(json);
+        }
+      })
+      .catch(() => {}); // offline, no token set yet, GitHub unreachable, or no function at all (npm run dev): the snapshot stays
+    return () => controller.abort();
+  }, []);
+  return data;
+}
 
 const LOCALE = { en: "en-US", es: "es-CL" } as const;
 
@@ -58,6 +98,11 @@ function longDate(lang: Lang, iso: string) {
 export default function GithubActivity() {
   const { lang } = useLang();
   const t = copy[lang];
+  const data = useActivity();
+  const { days } = data;
+  // how many months the data spans (3 for a 92-day one): the graph's description is built from the data, not typed
+  const months = Math.max(1, Math.round((Date.parse(data.to) - Date.parse(data.from)) / ONE_DAY / 30.44));
+  const profile = `github.com/${data.login}`;
 
   // Sunday is the first row; the first day of the snapshot can fall anywhere in its week, so the first column starts part-way down.
   const offset = utc(days[0].d).getUTCDay();
@@ -73,20 +118,14 @@ export default function GithubActivity() {
   // two names closer than three columns would print over each other (a snapshot that starts on the 29th or later): keep the later one
   const labels = monthLabels.filter((label, i) => !monthLabels[i + 1] || monthLabels[i + 1].col - label.col >= 3);
 
-  // the dates the snapshot covers, as the hover text of the heading ("Sep 4 – Dec 4, 2026")
-  const range =
-    lang === "es"
-      ? `${format(lang, activity.from, { day: "numeric", month: "short" }).replace(".", "")} – ${format(lang, activity.to, { day: "numeric", month: "short", year: "numeric" }).replace(".", "")}`
-      : `${format(lang, activity.from, { month: "short", day: "numeric" })} – ${format(lang, activity.to, { month: "short", day: "numeric", year: "numeric" })}`;
-
   return (
-    <section className="gh-activity" aria-labelledby="gh-activity-title">
-      <h2 id="gh-activity-title" className="about-group-title" title={range}>
-        {t.heading(total, months)}
-      </h2>
+    <section className="gh-activity" aria-label="GitHub">
+      <a className="gh-link" href={`https://${profile}`} target="_blank" rel="noreferrer">
+        {profile} ↗
+      </a>
 
-      {/* the squares only repeat the heading's number, so screen readers skip them */}
-      <div className="gh-scroll" aria-hidden="true" tabIndex={-1}>
+      {/* not shown as text (the squares and the link say it all), but read out to screen readers: the number and the period */}
+      <div className="gh-scroll" role="img" aria-label={t.heading(data.totals.contributions, months)} tabIndex={-1}>
         <div className="gh-grid" style={{ "--cols": cols } as CSSProperties}>
           {labels.map(({ col, text }) => (
             <span key={col} className="gh-month" style={{ gridColumn: col + 2 }}>
@@ -110,18 +149,13 @@ export default function GithubActivity() {
         </div>
       </div>
 
-      <div className="gh-footer">
-        <a href={`https://${profile}`} target="_blank" rel="noreferrer">
-          {profile} ↗
-        </a>
-        <p className="gh-legend" aria-hidden="true">
-          {t.less}
-          {[0, 1, 2, 3, 4].map((level) => (
-            <span key={level} className="gh-dot" data-level={level} />
-          ))}
-          {t.more}
-        </p>
-      </div>
+      <p className="gh-legend" aria-hidden="true">
+        {t.less}
+        {[0, 1, 2, 3, 4].map((level) => (
+          <span key={level} className="gh-dot" data-level={level} />
+        ))}
+        {t.more}
+      </p>
     </section>
   );
 }
