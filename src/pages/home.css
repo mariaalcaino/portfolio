@@ -62,7 +62,6 @@
 .work-card {
   width: 100%;
   max-width: var(--cover-max);
-  container-type: inline-size; /* lets the year below adapt to how wide the card really is */
 }
 
 .work-card a {
@@ -101,44 +100,6 @@
   text-overflow: ellipsis;
   color: var(--fg);
   margin: 0 0 10px;
-}
-
-/* The name on the left, the year(s) at the right end of the same row. (Only cards with a year switch to a row: the boot skeleton's name bar stays as it was.) */
-.work-card-name.has-year {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  text-overflow: clip;
-}
-
-.work-card-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.work-card-year {
-  flex: none;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The covers are small (about 125 to 230 px wide), so the year gives way as the card narrows and the name keeps its room
-   (the longest, "Zoon Loyalty" + "2023–2025", needs about 190 px at full size). The cards are narrowest (150 to 158 px) right after
-   the grid gains a column, so the last tier matters at several phone and tablet widths, not only on the smallest phones. */
-@container (max-width: 189px) {
-  .work-card-name.has-year { gap: 8px; }
-  .work-card-year { font-size: 13px; }
-}
-@container (max-width: 174px) {
-  /* line-height 1 on the year keeps the row at 21px, as high as the 15px name row and the boot skeleton's name bar */
-  .work-card-name.has-year { font-size: 14px; line-height: 21px; gap: 6px; }
-  .work-card-year { font-size: 11px; line-height: 1; }
-}
-@container (max-width: 158px) {
-  .work-card-name.has-year { gap: 3px; }
-  .work-card-year { font-size: 10px; }
 }
 
 .work-card-meta {

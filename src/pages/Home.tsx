@@ -4,15 +4,10 @@ import { useImageLoaded, useImageReady, useReadyWhen } from "../components/media
 import { protectedVideoProps } from "../components/protectMedia";
 import Shell from "../components/Shell";
 import { thumbOf } from "../data/media";
-import { getPreviewMedia, pick, posterOf, projects, type PreviewMedia, type Project } from "../data/projects";
-import { useLang, type Lang } from "../i18n/LanguageContext";
+import { getPreviewMedia, pick, posterOf, projects, type PreviewMedia } from "../data/projects";
+import { useLang } from "../i18n/LanguageContext";
 import { useStrings } from "../i18n/strings";
 import "./home.css";
-
-/** The year(s) at the right end of a card's name row: the "Year" fact of the project page, so the cover and the page always agree. */
-function yearOf(project: Project, lang: Lang): string | undefined {
-  return pick(project.facts?.find((fact) => fact.label.en === "Year")?.value, lang);
-}
 
 /** A cover video downloads and plays only once its card is close to the screen. */
 function CoverVideo({ src, onReady }: { src: string; onReady: () => void }) {
@@ -97,14 +92,10 @@ export default function Home() {
         {projects.map((project, index) => {
           const media = getPreviewMedia(project);
           const meta = pick(project.listCategory, lang);
-          const year = yearOf(project, lang);
           return (
             <li key={project.slug} className="work-card">
               <Link to={`/${project.slug}`}>
-                <p className={`work-card-name${year ? " has-year" : ""}`}>
-                  <span className="work-card-title">{project.name}</span>
-                  {year && <span className="work-card-year">{year}</span>}
-                </p>
+                <p className="work-card-name">{project.name}</p>
                 <CoverThumb media={media} index={index} />
                 {meta && <p className="work-card-meta">{meta}</p>}
               </Link>
