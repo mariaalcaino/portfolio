@@ -230,7 +230,7 @@ const allProjects: Project[] = [
         value: { en: "2026", es: "2026" },
       },
     ],
-    tags: ["web", "product"],
+    tags: ["web", "product", "code"],
     links: [{
       label: { en: "Read the campaign coverage ↗", es: "Leer la cobertura de la campaña ↗" },
       href: "https://www.theclinic.cl/2026/05/18/juntos-en-todas-coca-cola-andina-pasaporte-digital/",
@@ -356,7 +356,7 @@ const allProjects: Project[] = [
         value: { en: "2025", es: "2025" },
       },
     ],
-    tags: ["brand", "web"],
+    tags: ["brand", "web", "code"],
     links: [{ label: { en: "zhagra.com ↗", es: "zhagra.com ↗" }, href: "https://zhagra.com/" }],
     images: ["/works/zhagra-1.mp4", "/works/zhagra-2.webp", "/works/zhagra-4.mp4", "/works/zhagra-3.webp"],
   },
