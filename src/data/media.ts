@@ -15,7 +15,7 @@ export const thumbOf = (src: string) => src.replace(/\.[a-z0-9]+$/i, "-thumb.jpg
  * don't need it (their cells are always 4:3).
  */
 const RATIOS: Record<string, number> = {
-  "/works/sunset-4.png": 1800 / 1334,
+  "/works/sunset-4.webp": 1800 / 1334,
   "/works/fingerpaint-1.mp4": 1800 / 1130,
 };
 export const ratioOf = (src: string) => RATIOS[src] ?? 3 / 2;

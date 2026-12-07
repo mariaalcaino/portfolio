@@ -320,7 +320,7 @@ const allProjects: Project[] = [
       label: { en: "sunset.mariaalcaino.com ↗", es: "sunset.mariaalcaino.com ↗" },
       href: "https://sunset.mariaalcaino.com",
     }],
-    images: ["/works/sunset-4.png"],
+    images: ["/works/sunset-4.webp"],
   },
   {
     slug: "zhagra",

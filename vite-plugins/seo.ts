@@ -12,8 +12,18 @@ type SeoBuild = {
   robotsTxt(): string;
 };
 
+/** What the plugin needs from src/data/projects.ts and media.ts: which picture the Home page's first card shows (see CoverImage / CoverVideo in src/pages/Home.tsx). */
+type ProjectsModule = {
+  projects: object[];
+  getPreviewMedia(project: object): { type: "image" | "video"; src: string } | null;
+  posterOf(src: string): string;
+};
+type MediaModule = { thumbOf(src: string): string };
+
 const HEAD = /<!--seo:start-->[\s\S]*?<!--seo:end-->/;
 const BODY = /<!--seo-body:start-->[\s\S]*?<!--seo-body:end-->/;
+
+const attr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 /**
  * After the build: one HTML file per route (with its own title, description, canonical, Open Graph, JSON-LD and the page's
@@ -48,10 +58,20 @@ export default function seo(): Plugin {
           mkdirSync(dirname(join(out, file)), { recursive: true });
           writeFileSync(join(out, file), text);
         };
+        // The Home page's first cover is the biggest thing on screen, but the app only asks for it after its scripts have run: this tells
+        // the browser about it from the HTML, at high priority, so it downloads next to the scripts instead of after them.
+        const data = (await server.ssrLoadModule("/src/data/projects.ts")) as ProjectsModule;
+        const media = (await server.ssrLoadModule("/src/data/media.ts")) as MediaModule;
+        const first = data.projects[0] ? data.getPreviewMedia(data.projects[0]) : null;
+        const firstCover = first && (first.type === "video" ? data.posterOf(first.src) : media.thumbOf(first.src));
+        const homePreload = firstCover ? `\n    <link rel="preload" as="image" href="${attr(firstCover)}" fetchpriority="high" />` : "";
         const page = (head: string, body: string) => shell.replace(HEAD, () => `<!--seo:start-->\n    ${head}\n    <!--seo:end-->`).replace(BODY, () => `<!--seo-body:start-->${body}<!--seo-body:end-->`);
 
         for (const path of build.routes()) {
-          write(path === "/" ? "index.html" : `${path.slice(1)}/index.html`, page(build.headHtmlFor(path), build.bodyHtmlFor(path)));
+          write(
+            path === "/" ? "index.html" : `${path.slice(1)}/index.html`,
+            page(build.headHtmlFor(path) + (path === "/" ? homePreload : ""), build.bodyHtmlFor(path)),
+          );
         }
         const missing = build.notFoundPage();
         write("404.html", page(missing.head, missing.body));

@@ -11,53 +11,76 @@ import "./Gallery.css";
 /** `auto` keeps the file's own proportions once it is known; until then the box has the ratio we expect, so nothing jumps. */
 const reserve = (ratio?: number) => (ratio ? { aspectRatio: `auto ${ratio}` } : undefined);
 
-function ImageMedia({ src, ratio, onReady }: { src: string; ratio?: number; onReady: () => void }) {
+/** The gallery's first picture is what the visitor sees first: it is never lazy and goes to the front of the queue. */
+function ImageMedia({ src, ratio, first, onReady }: { src: string; ratio?: number; first: boolean; onReady: () => void }) {
   const { attach, onLoad } = useImageReady(src, onReady);
-  return <img src={src} alt="" loading="lazy" style={reserve(ratio)} ref={attach} onLoad={onLoad} onError={onReady} />;
+  return (
+    <img
+      src={src}
+      alt=""
+      loading={first ? "eager" : "lazy"}
+      fetchPriority={first ? "high" : undefined}
+      style={reserve(ratio)}
+      ref={attach}
+      onLoad={onLoad}
+      onError={onReady}
+    />
+  );
 }
 
 function VideoMedia({
   src,
   light,
   eager,
+  near,
+  quiet,
+  held,
   ratio,
   videoRef,
   onPlay,
   onPause,
   onReady,
+  onLightFailed,
 }: {
   src: string;
+  /** Use the light copy (phones and slow links), unless it has failed (then GalleryItem passes false and the full file takes over). */
   light: boolean;
   eager: boolean;
+  /** The visitor has got within a screen's reach of this (not the first) video: time to fetch the whole file. */
+  near: boolean;
+  /** The gallery's first picture has not arrived yet and this is not the first cell: not even its poster is asked for. */
+  quiet: boolean;
+  /** The same wait for the video's own file (the first cell's too): nothing is fetched until the first picture is in. */
+  held: boolean;
   ratio?: number;
   videoRef: RefObject<HTMLVideoElement | null>;
   onPlay: () => void;
   onPause: () => void;
   onReady: () => void;
+  onLightFailed: () => void;
 }) {
-  // If the light copy is missing for some reason, the full one takes over.
-  const [lightFailed, setLightFailed] = useState(false);
-  const useLight = light && !lightFailed;
-  const poster = useLight ? smallPosterOf(src) : posterOf(src);
+  const poster = light ? smallPosterOf(src) : posterOf(src);
   // The cell stops showing its skeleton as soon as the poster (the first thing the visitor sees) is in, or the first frame decoded.
-  useReadyWhen(useImageLoaded(poster), onReady);
+  useReadyWhen(useImageLoaded(quiet ? null : poster), onReady);
   // No autoPlay: GalleryItem starts the video once it is on screen (and pauses it again when it leaves).
-  // Only the first video fetches its whole file up front; the others fetch just their metadata until the visitor gets close (see GalleryItem).
+  // Until the gallery's first picture is in, no video fetches anything (preload "none"; GalleryItem does not start it either), so
+  // that picture does not queue behind them. After that only the first video fetches its whole file up front; the others fetch
+  // just their metadata until the visitor gets close (see GalleryItem).
   return (
     <video
       ref={videoRef}
-      src={useLight ? smallOf(src) : src}
-      poster={poster}
+      src={light ? smallOf(src) : src}
+      poster={quiet ? undefined : poster}
       style={reserve(ratio)}
       muted
       loop
       playsInline
-      preload={eager ? "auto" : "metadata"}
+      preload={held ? "none" : eager || near ? "auto" : "metadata"}
       {...protectedVideoProps}
       onPlay={onPlay}
       onPause={onPause}
       onLoadedData={onReady}
-      onError={() => setLightFailed(true)}
+      onError={onLightFailed}
     />
   );
 }
@@ -67,6 +90,8 @@ function GalleryItem({
   src,
   light,
   eager,
+  released,
+  onFirstReady,
   ratio,
   className,
   label,
@@ -76,7 +101,12 @@ function GalleryItem({
 }: {
   src: string;
   light: boolean;
+  /** The gallery's first cell. */
   eager: boolean;
+  /** The gallery's first picture is in: the other cells (and every video's file) may now ask for the network. */
+  released: boolean;
+  /** Called by the first cell once its picture (or a video's poster) is in. */
+  onFirstReady?: () => void;
   /** Reserved proportions while the file loads (stack galleries only). */
   ratio?: number;
   className: string;
@@ -94,8 +124,22 @@ function GalleryItem({
   // The cell is a skeleton until its media has arrived (see styles/skeleton.css).
   const [ready, setReady] = useState(false);
   const markReady = useCallback(() => setReady(true), []);
+  // If the light copy is missing for some reason, the full one takes over. This lives here, not in the video, because swapping
+  // the file stops a video that is already playing: the observer below is made again so it can start the new file.
+  const [lightFailed, setLightFailed] = useState(false);
+  const useLight = light && !lightFailed;
+  const onLightFailed = useCallback(() => setLightFailed(true), []);
   // What the cell shows first (the picture, or a video's poster) was already loaded earlier in this visit: no skeleton at all.
-  const known = isSettled(isVideo(src) ? (light ? smallPosterOf(src) : posterOf(src)) : src);
+  const known = isSettled(isVideo(src) ? (useLight ? smallPosterOf(src) : posterOf(src)) : src);
+  // Until the gallery's first picture is in, no video fetches or starts, and the other cells do not even ask for their posters.
+  const held = !released;
+  const quiet = held && !eager;
+  const [near, setNear] = useState(false); // a video that is not the first has the visitor within a screen's reach (see below)
+
+  // The first cell tells the gallery when its picture is in, and the rest may start.
+  useEffect(() => {
+    if (eager && (ready || known)) onFirstReady?.();
+  }, [eager, ready, known, onFirstReady]);
 
   // A video plays only while at least half of its cell is on screen (this also accounts for the strip's own
   // horizontal scroll). Leaving the screen pauses it; coming back resumes it unless it was paused with the button.
@@ -107,7 +151,7 @@ function GalleryItem({
       ([entry]) => {
         if (!entry.isIntersecting) {
           video.pause();
-        } else if (!pausedByUser.current) {
+        } else if (!pausedByUser.current && !held) {
           video.play().catch(() => {}); // refused (e.g. iOS low-power mode) or interrupted: it simply stays paused
         }
       },
@@ -115,7 +159,7 @@ function GalleryItem({
     );
     observer.observe(cell);
     return () => observer.disconnect();
-  }, [src]);
+  }, [src, held, lightFailed]); // when the hold ends (or the light copy is swapped for the full file) the observer is made again, and it starts a video that is already on screen
 
   // A video that is not the first starts fetching its file when the visitor gets within a screen's reach of it.
   useEffect(() => {
@@ -125,7 +169,7 @@ function GalleryItem({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        video.preload = "auto";
+        setNear(true);
         observer.disconnect();
       },
       { rootMargin: "300px" },
@@ -152,16 +196,20 @@ function GalleryItem({
         {isVideo(src) ? (
           <VideoMedia
             src={src}
-            light={light}
+            light={useLight}
             eager={eager}
+            near={near}
+            quiet={quiet}
+            held={held}
             ratio={ratio}
             videoRef={videoRef}
             onPlay={() => setPaused(false)}
             onPause={() => setPaused(true)}
             onReady={markReady}
+            onLightFailed={onLightFailed}
           />
         ) : (
-          <ImageMedia src={src} ratio={ratio} onReady={markReady} />
+          <ImageMedia src={src} ratio={ratio} first={eager} onReady={markReady} />
         )}
       </button>
       {isVideo(src) && (
@@ -201,6 +249,16 @@ export default function Gallery({
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [light] = useState(prefersLightMedia);
+  // The first picture goes first: until it is in, no video fetches or starts and the other cells do not ask for their posters,
+  // so on a slow link the first thing the visitor sees does not wait in line behind them (see GalleryItem). A safety timer ends the wait
+  // anyway, so a first picture that never settles cannot keep the rest of the gallery blank.
+  const [released, setReleased] = useState(false);
+  const release = useCallback(() => setReleased(true), []);
+  useEffect(() => {
+    if (released) return;
+    const timer = window.setTimeout(release, 6000);
+    return () => window.clearTimeout(timer);
+  }, [released, release]);
   const [active, setActive] = useState(0);
   const [edges, setEdges] = useState({ start: true, end: false });
   const trackRef = useRef<HTMLDivElement>(null);
@@ -256,6 +314,8 @@ export default function Gallery({
                 src={src}
                 light={light}
                 eager={i === 0}
+                released={released}
+                onFirstReady={release}
                 className="gallery-strip-item"
                 label={label(i)}
                 pauseLabel={t.pauseVideo}
@@ -287,6 +347,8 @@ export default function Gallery({
               src={src}
               light={light}
               eager={i === 0}
+              released={released}
+              onFirstReady={release}
               ratio={ratioOf(src)}
               className="work-gallery-item"
               label={label(i)}

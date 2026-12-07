@@ -3,14 +3,29 @@ import { Link } from "react-router-dom";
 import { useImageLoaded, useImageReady, useReadyWhen } from "../components/mediaReady";
 import { protectedVideoProps } from "../components/protectMedia";
 import Shell from "../components/Shell";
-import { thumbOf } from "../data/media";
+import { prefersLightMedia, thumbOf } from "../data/media";
 import { getPreviewMedia, pick, posterOf, projects, type PreviewMedia } from "../data/projects";
 import { useLang } from "../i18n/LanguageContext";
 import { useStrings } from "../i18n/strings";
 import "./home.css";
 
-/** A cover video downloads and plays only once its card is close to the screen. */
+/**
+ * A cover video downloads and plays only once its card is close to the screen. On a phone, with data saver on or on a slow
+ * connection (the same rule as the galleries, see prefersLightMedia) it does not download at all: the card keeps showing the
+ * video's poster, a still picture, so the Home page does not carry the whole video (most of its weight) over a weak link.
+ */
 function CoverVideo({ src, onReady }: { src: string; onReady: () => void }) {
+  const [light] = useState(prefersLightMedia);
+  return light ? <CoverPoster src={posterOf(src)} onReady={onReady} /> : <PlayingCover src={src} onReady={onReady} />;
+}
+
+/** The still picture of a cover video that is not played (a lazy image, like the covers further down the grid). */
+function CoverPoster({ src, onReady }: { src: string; onReady: () => void }) {
+  const { attach, onLoad } = useImageReady(src, onReady);
+  return <img src={src} alt="" loading="lazy" decoding="async" ref={attach} onLoad={onLoad} onError={onReady} />;
+}
+
+function PlayingCover({ src, onReady }: { src: string; onReady: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   // The card shows its skeleton until the poster (what the visitor sees before the video starts) is in.
   useReadyWhen(useImageLoaded(posterOf(src)), onReady);
