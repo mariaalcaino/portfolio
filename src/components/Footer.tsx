@@ -1,5 +1,6 @@
 import { useLang } from "../i18n/LanguageContext";
 import { useStrings } from "../i18n/strings";
+import { SITE } from "../seo/site";
 import "./Footer.css";
 
 const Copyright = ({ t }: { t: ReturnType<typeof useStrings> }) => (
@@ -11,7 +12,7 @@ const Copyright = ({ t }: { t: ReturnType<typeof useStrings> }) => (
 
 const Links = ({ t }: { t: ReturnType<typeof useStrings> }) => (
   <div className="footer-links">
-    <a href="https://linkedin.com" target="_blank" rel="noreferrer">
+    <a href={SITE.profiles.linkedin || "https://linkedin.com"} target="_blank" rel="noreferrer">
       {t.footer.linkedin}
     </a>
     <a href="https://github.com" target="_blank" rel="noreferrer">
