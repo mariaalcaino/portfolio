@@ -15,7 +15,7 @@ const Links = ({ t }: { t: ReturnType<typeof useStrings> }) => (
     <a href={SITE.profiles.linkedin || "https://linkedin.com"} target="_blank" rel="noreferrer">
       {t.footer.linkedin}
     </a>
-    <a href="https://github.com" target="_blank" rel="noreferrer">
+    <a href={SITE.profiles.github || "https://github.com"} target="_blank" rel="noreferrer">
       {t.footer.github}
     </a>
   </div>

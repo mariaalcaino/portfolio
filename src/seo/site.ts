@@ -24,8 +24,8 @@ export const SITE = {
   jobTitle: "Product Designer & Design Engineer",
   /** A 1.91:1 share card (1200×630 or larger, under 300 KB so WhatsApp shows it) inside public/works (that folder is sent with X-Robots-Tag: noindex, so it stays out of Google Images). "" = none. A changed card gets a NEW file name: /works is cached a day and LinkedIn keeps its own copy. */
   shareImage: "/works/share-1.jpg",
-  /** Her real profile URLs. Empty until she gives them: an empty one is simply not listed in Person.sameAs. The footer's LinkedIn link reads from here too. (The footer's GitHub link still goes to the generic github.com home page until the real address is known.) */
-  profiles: { linkedin: "https://www.linkedin.com/in/mariaignaciaalcaino", github: "" } as Record<"linkedin" | "github", string>,
+  /** Her real profile URLs. Empty until she gives them: an empty one is simply not listed in Person.sameAs. The footer's LinkedIn and GitHub links read from here too (an empty one falls back to the generic linkedin.com / github.com home page). */
+  profiles: { linkedin: "https://www.linkedin.com/in/mariaignaciaalcaino", github: "https://github.com/mariaalcaino" } as Record<"linkedin" | "github", string>,
 };
 
 /** Absolute URL of a path on this site ("/" → "https://host/", "/about" → "https://host/about"). */
